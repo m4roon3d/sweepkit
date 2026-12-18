@@ -120,6 +120,17 @@ func scanCaches() string {
 			Note: d.Note, Admin: d.Admin, Mode: "contents", AgeDays: -1,
 		})
 	}
+	// Keep each group together, in the order groups first appear.
+	order := map[string]int{}
+	for _, it := range items {
+		if _, ok := order[it.Group]; !ok {
+			order[it.Group] = len(order)
+		}
+	}
+	sort.SliceStable(items, func(a, b int) bool { return order[items[a].Group] < order[items[b].Group] })
+	for i, it := range items {
+		it.ID = fmt.Sprintf("c%d", i)
+	}
 	parallel(len(items), 4, func(i int) {
 		s := sizeTree(items[i].Path, false)
 		items[i].Size, items[i].Files = s.size, s.files
