@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sweepkit</title>
+<style>
+:root{
+  --bg:#f6f7f9;--panel:#fff;--ink:#16181d;--muted:#6b7280;--line:#e5e7eb;--soft:#f1f3f6;
+  --accent:#2563eb;--accent-soft:#dbeafe;--danger:#dc2626;--danger-soft:#fee2e2;--ok:#059669;--warn:#b45309;
+  --bar:#93c5fd;--bar-big:#3b82f6;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1115;--panel:#171a21;--ink:#e8eaee;--muted:#9097a3;--line:#262b35;--soft:#1e222b;
+  --accent:#60a5fa;--accent-soft:#1e3a5f;--danger:#f87171;--danger-soft:#3b1d1d;--ok:#34d399;--warn:#fbbf24;
+  --bar:#1e40af;--bar-big:#3b82f6;
+}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:20px;padding:14px 24px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.brand small{font-weight:400;color:var(--muted);font-size:12px}
+.drives{display:flex;gap:14px;margin-left:auto;flex-wrap:wrap}
+.drive{min-width:170px}
+.drive .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.drive .lbl b{color:var(--ink)}
+.meter{height:6px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--accent)}
+.meter i.full{background:var(--danger)}
+nav{display:flex;gap:4px;padding:0 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+main{padding:18px 24px 110px;max-width:1200px;margin:0 auto}
+.intro{color:var(--muted);margin:0 0 14px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input[type=text]{flex:1;min-width:240px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
+.toolbar select{padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 14px;border-radius:8px;font:inherit;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{padding:3px 9px;font-size:12px}
+.status{display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--accent-soft);border-radius:10px;margin-bottom:14px;font-size:13px}
+.status .path{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;direction:rtl;text-align:left}
+.spin{width:14px;height:14px;border:2px solid var(--accent);border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;flex:none}
+@keyframes s{to{transform:rotate(360deg)}}
+.summary{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--muted)}
+.chip b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--soft)}
+tr:last-child td{border-bottom:0}
+tr.group td{background:var(--soft);font-weight:600;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+tr.row:hover td{background:var(--soft)}
+td.chk{width:34px}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.name{font-weight:500}
+.sub{font-size:12px;color:var(--muted);word-break:break-all}
+.note{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--muted);margin-left:6px;font-weight:500}
+.tag.admin{background:var(--danger-soft);color:var(--danger)}
+.tag.old{background:#fef3c7;color:#92400e}
+@media (prefers-color-scheme:dark){.tag.old{background:#3b2f12;color:#fbbf24}}
+.sizebar{width:160px}
+.sizebar div{height:8px;border-radius:4px;background:var(--bar)}
+.sizebar div.big{background:var(--bar-big)}
+.link{color:var(--accent);cursor:pointer;background:none;border:0;font:inherit;padding:0;text-align:left}
+.link:hover{text-decoration:underline}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:13px;margin-bottom:12px}
+.crumbs .sep{color:var(--muted);margin:0 2px}
+.empty{padding:40px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:12px}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:14px;box-shadow:0 -4px 20px rgba(0,0,0,.06)}
+footer[hidden]{display:none}
+footer .sel{flex:1}
+footer .sel b{font-size:16px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal{background:var(--panel);border-radius:14px;max-width:520px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal h3{margin:0 0 8px}
+.modal ul{max-height:220px;overflow:auto;padding-left:18px;margin:10px 0;font-size:13px}
+.modal .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.warnbox{background:var(--danger-soft);color:var(--danger);padding:10px 12px;border-radius:8px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:13px;z-index:20;max-width:90vw}
+.toast.err{background:var(--danger);color:#fff}
+.icon{display:inline-block;width:16px;text-align:center;margin-right:6px;opacity:.75}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🧹 Sweepkit <small id="ver"></small></div>
+  <div class="drives" id="drives"></div>
+</header>
+<nav id="tabs">
+  <button data-tab="caches" class="on">Caches</button>
+  <button data-tab="projects">Project build junk</button>
+  <button data-tab="disk">Disk usage</button>
+</nav>
+<main id="main"></main>
+<footer id="footer" hidden>
+  <div class="sel" id="selinfo"></div>
+  <button class="btn" id="clearSel">Clear selection</button>
+  <button class="btn danger" id="cleanBtn">Clean selected</button>
+</footer>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script>
+const T = new URLSearchParams(location.search).get('t');
+let S = null, tab = 'caches', polling = false, lastSeq = 0;
+const sel = { caches: new Set(), projects: new Set() };
+let staleDays = 90;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmt(n){ if(n==null||n<0) return '—'; const u=['B','KB','MB','GB','TB']; let i=0,f=n; while(f>=1024&&i<u.length-1){f/=1024;i++} return (i?f.toFixed(f<10?2:1):f)+' '+u[i]; }
+const num = n => Number(n||0).toLocaleString();
+function age(d){ if(d==null||d<0) return '—'; if(d<1) return 'today'; if(d<60) return d+' d ago'; if(d<730) return Math.round(d/30)+' mo ago'; return (d/365).toFixed(1)+' yr ago'; }
+
+async function call(path, body){
+  const r = await fetch(path, { method: body===undefined?'GET':'POST',
+    headers: {'X-Token': T, 'Content-Type':'application/json'},
+    body: body===undefined?undefined:JSON.stringify(body) });
+  if(!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+async function refresh(){
+  try { S = await call('/api/state'); }
+  catch(e){ showToast('Lost connection to Sweepkit — is its window still open?', true); return; }
+  const j = S.job;
+  if(j.seq && j.seq !== lastSeq && !j.running){
+    const first = lastSeq === 0; lastSeq = j.seq;
+    if(!first) onJobDone(j);
+  }
+  render();
+  if(j.running && !polling){ polling = true; setTimeout(()=>{polling=false; refresh();}, 400); }
+}
+
+function onJobDone(j){
+  if(j.kind==='clean'){ sel.caches.clear(); sel.projects.clear(); showToast(j.message || 'Done'); render(); }
+  else if(j.message && j.message.startsWith('Something went wrong')) showToast(j.message, true);
+  else if(j.kind!=='disk' && j.message) showToast(j.message);
+}
+
+async function start(path, body){
+  const r = await call(path, body||{});
+  if(r.error){ showToast(r.error, true); return; }
+  if(!r.started){ showToast('Another task is still running — wait for it to finish.', true); return; }
+  setTimeout(refresh, 120);
+}
+
+function showToast(msg, err){
+  const t = $('toast'); t.innerHTML = `<div class="toast ${err?'err':''}">${esc(msg)}</div>`;
+  clearTimeout(showToast.h); showToast.h = setTimeout(()=>t.innerHTML='', 6000);
+}
+
+function renderDrives(){
+  $('ver').textContent = 'v'+S.version;
+  $('drives').innerHTML = (S.drives||[]).map(d=>{
+    const used = 1 - d.free/d.total, pct = Math.round(used*100);
+    return `<div class="drive"><div class="lbl"><b>${esc(d.path)}</b><span>${fmt(d.free)} free of ${fmt(d.total)}</span></div>
+      <div class="meter"><i class="${pct>=90?'full':''}" style="width:${pct}%"></i></div></div>`;
+  }).join('');
+}
+
+function statusBar(){
+  const j = S.job;
+  if(!j.running) return '';
+  const what = {caches:'Measuring caches', projects:'Looking for project build folders', disk:'Measuring folders', clean:'Deleting'}[j.kind]||'Working';
+  const unit = j.kind==='projects' ? 'folders' : 'files';
+  return `<div class="status"><div class="spin"></div><b>${what}…</b><span>${num(j.files)} ${unit}</span><span class="path">${esc(j.current)}</span></div>`;
+}
+
+function bar(size, max){
+  const w = max>0 && size>0 ? Math.max(2, Math.round(size/max*100)) : 0;
+  return `<div class="sizebar"><div class="${size>(1<<30)?'big':''}" style="width:${w}%"></div></div>`;
+}
+
+function renderCaches(){
+  const items = S.caches||[], busy = S.job.running;
+  let h = `<p class="intro">Caches that apps and dev tools rebuild or re-download on their own. Emptying them is safe — the next build or install may just take a little longer.</p>
+   <div class="toolbar"><button class="btn primary" onclick="start('/api/scan/caches')" ${busy?'disabled':''}>${S.cachesScanned?'Rescan':'Scan'}</button>
+   <button class="btn" onclick="selectWhere('caches', i=>!i.admin && i.size>0)" ${busy?'disabled':''}>Select all (no admin)</button></div>`;
+  h += statusBar();
+  if(!S.cachesScanned){ return h + (busy?'':`<div class="empty">Press <b>Scan</b> to measure caches on this PC.</div>`); }
+  if(!items.length) return h + `<div class="empty">No known caches found.</div>`;
+  const total = items.reduce((a,i)=>a+i.size,0), max = Math.max(...items.map(i=>i.size));
+  h += `<div class="summary"><span class="chip"><b>${fmt(total)}</b> in ${items.length} locations</span></div>`;
+  h += `<table><thead><tr><th></th><th>Cache</th><th></th><th class="num">Size</th><th class="num">Files</th><th></th></tr></thead><tbody>`;
+  let group = '';
+  for(const i of items){
+    if(i.group!==group){ group=i.group; h += `<tr class="group"><td colspan="6">${esc(group)}</td></tr>`; }
+    h += `<tr class="row"><td class="chk"><input type="checkbox" ${sel.caches.has(i.id)?'checked':''} ${i.size<=0||busy?'disabled':''} onchange="toggle('caches','${i.id}',this.checked)"></td>
+      <td><div class="name">${esc(i.name)}${i.admin?'<span class="tag admin">admin</span>':''}</div>
+      <div class="sub">${esc(i.path)}</div>${i.note?`<div class="note">${esc(i.note)}</div>`:''}</td>
+      <td>${bar(i.size,max)}</td><td class="num">${fmt(i.size)}</td><td class="num">${num(i.files)}</td>
+      <td class="num"><button class="btn sm" onclick="reveal('${i.id}')">Open</button></td></tr>`;
+  }
+  return h + `</tbody></table>`;
+}
+
+function renderProjects(){
+  const items = S.projects||[], busy = S.job.running;
+  let h = `<p class="intro">Finds build outputs inside your code projects — <code>node_modules</code>, Python venvs, Gradle/Flutter <code>build</code>, Rust <code>target</code>, .NET <code>bin/obj</code> and more. Each one can be rebuilt from the project's source. Old, untouched projects are the best place to start.</p>
+   <div class="toolbar"><input type="text" id="root" value="${esc(document.getElementById('root')?.value || S.projectRoot)}" placeholder="Folder to search">
+   <button class="btn primary" onclick="start('/api/scan/projects',{path:$('root').value})" ${busy?'disabled':''}>${S.projectsScanned?'Rescan':'Scan'}</button></div>`;
+  h += statusBar();
+  if(!S.projectsScanned){ return h + (busy?'':`<div class="empty">Pick a folder (your user folder is a good start) and press <b>Scan</b>.</div>`); }
+  if(!items.length) return h + `<div class="empty">No build folders over 1 MB found here.</div>`;
+  const total = items.reduce((a,i)=>a+i.size,0), max = items[0].size;
+  const byKind = {}; items.forEach(i=>byKind[i.group]=(byKind[i.group]||0)+i.size);
+  const stale = items.filter(i=>i.ageDays>=staleDays);
+  h += `<div class="summary"><span class="chip"><b>${fmt(total)}</b> in ${items.length} folders</span>` +
+    Object.entries(byKind).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="chip">${esc(k)} <b>${fmt(v)}</b></span>`).join('') + `</div>`;
+  h += `<div class="toolbar">Select projects untouched for
+    <select onchange="staleDays=+this.value;render()">${[30,90,180,365].map(d=>`<option value="${d}" ${d===staleDays?'selected':''}>${d<365?d+' days':'1 year'}</option>`).join('')}</select>
+    <button class="btn" onclick="selectWhere('projects', i=>i.ageDays>=staleDays)" ${busy?'disabled':''}>Select ${stale.length} (${fmt(stale.reduce((a,i)=>a+i.size,0))})</button>
+    <button class="btn" onclick="selectWhere('projects', ()=>true)" ${busy?'disabled':''}>Select all</button></div>`;
+  h += `<table><thead><tr><th></th><th>Project</th><th>Folder</th><th>Last touched</th><th></th><th class="num">Size</th><th></th></tr></thead><tbody>`;
+  for(const i of items){
+    const proj = i.project.split(/[\\/]/).filter(Boolean).pop() || i.project;
+    h += `<tr class="row"><td class="chk"><input type="checkbox" ${sel.projects.has(i.id)?'checked':''} ${busy?'disabled':''} onchange="toggle('projects','${i.id}',this.checked)"></td>
+      <td><div class="name">${esc(proj)}</div><div class="sub">${esc(i.project)}</div></td>
+      <td><code>${esc(i.name)}</code><span class="tag">${esc(i.group)}</span><div class="note">${esc(i.note)}</div></td>
+      <td>${age(i.ageDays)}${i.ageDays>=staleDays?'<span class="tag old">stale</span>':''}</td>
+      <td>${bar(i.size,max)}</td><td class="num">${fmt(i.size)}</td>
+      <td class="num"><button class="btn sm" onclick="reveal('${i.id}')">Open</button></td></tr>`;
+  }
+  return h + `</tbody></table>`;
+}
+
+function renderDisk(){
+  const v = S.disk, busy = S.job.running;
+  let h = `<p class="intro">See what's taking up space. Click a folder to look inside — folders you've already measured open instantly. This view never deletes anything; use <b>Open</b> to handle files in Explorer.</p>`;
+  h += `<div class="toolbar">${(S.drives||[]).map((d,ix)=>`<button class="btn" onclick="disk(S.drives[${ix}].path)" ${busy?'disabled':''}>${esc(d.path)}</button>`).join('')}
+    <input type="text" id="diskpath" value="${esc(v?v.path:S.diskDefault)}" onkeydown="if(event.key==='Enter')disk(this.value)">
+    <button class="btn primary" onclick="disk($('diskpath').value)" ${busy?'disabled':''}>Measure</button>
+    ${v?`<button class="btn" onclick="disk(S.disk.path,true)" ${busy?'disabled':''}>Refresh</button>`:''}</div>`;
+  h += statusBar();
+  if(!v){ return h + (busy?'':`<div class="empty">Pick a drive or folder to measure. A whole drive can take a minute or two the first time.</div>`); }
+  // breadcrumbs
+  const sep = v.path.includes('\\') ? '\\' : '/';
+  const parts = v.path.split(sep).filter(Boolean); let acc = v.path.startsWith(sep)?sep:''; crumbPaths = [];
+  h += `<div class="crumbs">${v.parent?`<button class="btn sm" onclick="disk(S.disk.parent)" ${busy?'disabled':''}>↑ Up</button>`:''}`;
+  parts.forEach((p,ix)=>{ acc += p + (ix===0&&p.endsWith(':')?sep:(ix<parts.length-1?sep:'')); crumbPaths.push(acc);
+    h += `${ix?'<span class="sep">›</span>':' '}<button class="link" onclick="disk(crumbPaths[${ix}])" ${busy?'disabled':''}>${esc(p)}</button>`; });
+  h += `</div>`;
+  if(v.error) return h + `<div class="empty">${esc(v.error)}</div>`;
+  h += `<div class="summary"><span class="chip"><b>${fmt(v.total)}</b> · ${num(v.files)} files</span>${v.hidden?`<span class="chip">${v.hidden} smaller items not shown (${fmt(v.hiddenBytes)})</span>`:''}
+    <button class="btn sm" onclick="reveal('dview')">Open this folder</button></div>`;
+  if(!v.entries||!v.entries.length) return h + `<div class="empty">This folder is empty.</div>`;
+  const max = v.entries[0].size;
+  h += `<table><thead><tr><th>Name</th><th></th><th class="num">Size</th><th class="num">%</th><th class="num">Files</th><th></th></tr></thead><tbody>`;
+  for(const e of v.entries){
+    const pct = v.total? (e.size/v.total*100):0;
+    const name = e.isDir ? `<button class="link" onclick="diskEntry('${e.id}')" ${busy?'disabled':''}><span class="icon">📁</span>${esc(e.name)}</button>`
+      : `<span class="icon">${e.link?'🔗':'📄'}</span>${esc(e.name)}${e.link?'<span class="tag">link — not counted</span>':''}`;
+    h += `<tr class="row"><td>${name}</td><td>${bar(e.size,max)}</td><td class="num">${fmt(e.size)}</td>
+      <td class="num">${pct>=0.1?pct.toFixed(1):'&lt;0.1'}</td><td class="num">${e.isDir?num(e.files):''}</td>
+      <td class="num"><button class="btn sm" onclick="reveal('${e.id}')">Open</button></td></tr>`;
+  }
+  return h + `</tbody></table>`;
+}
+
+function render(){
+  if(!S) return;
+  renderDrives();
+  const focusRoot = document.activeElement && document.activeElement.id;
+  $('main').innerHTML = tab==='caches'?renderCaches():tab==='projects'?renderProjects():renderDisk();
+  if(focusRoot && $(focusRoot) && $(focusRoot).tagName==='INPUT') $(focusRoot).focus();
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
+  renderFooter();
+}
+
+function selectedItems(){
+  if(tab==='caches') return (S.caches||[]).filter(i=>sel.caches.has(i.id));
+  if(tab==='projects') return (S.projects||[]).filter(i=>sel.projects.has(i.id));
+  return [];
+}
+function renderFooter(){
+  const items = selectedItems(), f = $('footer');
+  f.hidden = tab==='disk' || !items.length;
+  if(f.hidden) return;
+  const total = items.reduce((a,i)=>a+i.size,0);
+  $('selinfo').innerHTML = `<b>${fmt(total)}</b> selected · ${items.length} ${items.length===1?'location':'locations'}`;
+  $('cleanBtn').disabled = S.job.running;
+}
+
+function toggle(kind, id, on){ on?sel[kind].add(id):sel[kind].delete(id); renderFooter(); }
+function selectWhere(kind, fn){ sel[kind].clear(); (S[kind]||[]).filter(fn).forEach(i=>sel[kind].add(i.id)); render(); }
+let crumbPaths = [];
+function diskEntry(id){ const e = S.disk.entries.find(x=>x.id===id); if(e) disk(e.path); }
+function disk(path, refresh){ start('/api/scan/disk', {path, refresh: !!refresh}); }
+function reveal(id){ call('/api/reveal', {id}); }
+
+$('clearSel').onclick = ()=>{ sel[tab]?.clear(); render(); };
+$('cleanBtn').onclick = ()=>{
+  const items = selectedItems(); if(!items.length) return;
+  const total = items.reduce((a,i)=>a+i.size,0), admin = items.some(i=>i.admin);
+  const what = tab==='caches' ? 'The contents of these cache folders will be permanently deleted (not moved to the Recycle Bin). The tools that own them rebuild them as needed.'
+    : 'These build folders will be permanently deleted (not moved to the Recycle Bin). Your source code is not touched; rebuild with the project\'s usual install or build command.';
+  $('modal').innerHTML = `<div class="modal-bg"><div class="modal"><h3>Delete ${fmt(total)}?</h3>
+    <div class="warnbox">${what}</div>
+    <ul>${items.slice(0,40).map(i=>`<li>${esc(tab==='projects'?i.project.split(/[\\/]/).pop()+' › '+i.name:i.name)} — ${fmt(i.size)}</li>`).join('')}${items.length>40?`<li>…and ${items.length-40} more</li>`:''}</ul>
+    ${admin?'<p class="note">Some items need administrator rights. If they\'re skipped, close Sweepkit, right-click it and choose <b>Run as administrator</b>.</p>':''}
+    <p class="note">Close the apps that use these folders first — files in use are skipped.</p>
+    <div class="actions"><button class="btn" id="mCancel">Cancel</button><button class="btn danger" id="mGo">Delete ${fmt(total)}</button></div></div></div>`;
+  $('mCancel').onclick = ()=>$('modal').innerHTML='';
+  $('mGo').onclick = ()=>{ $('modal').innerHTML=''; start('/api/clean', {ids: items.map(i=>i.id)}); };
+};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; render(); });
+
+(async()=>{
+  await refresh();
+  if(S && !S.cachesScanned && !S.job.running) start('/api/scan/caches');
+  setInterval(()=>call('/api/ping',{}).catch(()=>{}), 20000);
+})();
+</script>
+</body>
+</html>

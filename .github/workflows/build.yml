@@ -1,0 +1,67 @@
+name: Build Windows exe
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build
+        run: |
+          $env:CGO_ENABLED = '0'
+          go build -trimpath -ldflags="-s -w" -o Sweepkit.exe .
+        env:
+          GOOS: windows
+          GOARCH: amd64
+
+      - name: Build ARM64
+        run: go build -trimpath -ldflags="-s -w" -o Sweepkit-arm64.exe .
+        env:
+          GOOS: windows
+          GOARCH: arm64
+          CGO_ENABLED: '0'
+
+      - name: Smoke test on Windows
+        run: ./scripts/smoke-test.ps1
+
+      - name: Package
+        run: |
+          $name = "Sweepkit-${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}-win64"
+          New-Item -ItemType Directory -Force "dist/$name" | Out-Null
+          Copy-Item Sweepkit.exe, README.md "dist/$name/"
+          Compress-Archive -Path "dist/$name/*" -DestinationPath "dist/$name.zip"
+          New-Item -ItemType Directory -Force "dist/arm" | Out-Null
+          Copy-Item Sweepkit-arm64.exe "dist/arm/Sweepkit.exe"; Copy-Item README.md "dist/arm/"
+          Compress-Archive -Path "dist/arm/*" -DestinationPath "dist/$($name -replace 'win64','win-arm64').zip"
+          Get-ChildItem dist/*.zip | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sweepkit-windows
+          path: dist/*.zip
+
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" (Get-ChildItem dist/*.zip).FullName --title "Sweepkit ${{ github.ref_name }}" --generate-notes
