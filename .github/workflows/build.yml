@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     tags: ['v*']
+  release:
+    types: [published]
   pull_request:
   workflow_dispatch:
 
@@ -46,7 +48,7 @@ jobs:
 
       - name: Package
         run: |
-          $name = "Sweepkit-${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}-win64"
+          $name = "Sweepkit-${{ (github.ref_type == 'tag' || github.event_name == 'release') && github.ref_name || 'dev' }}-win64"
           New-Item -ItemType Directory -Force "dist/$name" | Out-Null
           Copy-Item Sweepkit.exe, README.md "dist/$name/"
           Compress-Archive -Path "dist/$name/*" -DestinationPath "dist/$name.zip"
@@ -61,7 +63,11 @@ jobs:
           path: dist/*.zip
 
       - name: Publish release
-        if: github.ref_type == 'tag'
+        if: github.ref_type == 'tag' || github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" (Get-ChildItem dist/*.zip).FullName --title "Sweepkit ${{ github.ref_name }}" --generate-notes
+        run: |
+          $tag = "${{ github.ref_name }}"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) { gh release create $tag --title "Sweepkit $tag" --generate-notes }
+          gh release upload $tag (Get-ChildItem dist/*.zip).FullName --clobber
