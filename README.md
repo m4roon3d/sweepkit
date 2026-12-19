@@ -1,4 +1,6 @@
-# 🧹 Sweepkit
+<img src="assets/logo-256.png" width="96" alt="Sweepkit logo">
+
+# Sweepkit
 
 A small, safe declutter tool for Windows 10/11. It's a single `.exe` with nothing to install, and it opens its interface in your browser.
 

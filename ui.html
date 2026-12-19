@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sweepkit</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2I4MmY2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWU0MGFmIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiIHJ4PSI0OCIgZmlsbD0idXJsKCNiZykiLz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjggMTI4KSBzY2FsZSgwLjgyKSByb3RhdGUoMzUpIHRyYW5zbGF0ZSgtMTI4IC0xMjIpIj4KICAgIDxyZWN0IHg9IjExMCIgeT0iMCIgd2lkdGg9IjM2IiBoZWlnaHQ9IjEyOCIgcng9IjE4IiBmaWxsPSIjZmZmIi8+CiAgICA8cmVjdCB4PSI4MCIgeT0iMTEyIiB3aWR0aD0iOTYiIGhlaWdodD0iMzYiIHJ4PSIxMCIgZmlsbD0iI2ZiYmYyNCIvPgogICAgPHBhdGggZD0iTTg0IDE0OCBIMTcyIEwyMDYgMjM4IFExMjggMjU0IDUwIDIzOCBaIiBmaWxsPSIjZmZmIi8+CiAgPC9nPgo8L3N2Zz4=">
 <style>
 :root{
   --bg:#f6f7f9;--panel:#fff;--ink:#16181d;--muted:#6b7280;--line:#e5e7eb;--soft:#f1f3f6;
@@ -19,6 +20,7 @@
 body{margin:0;font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
 header{display:flex;align-items:center;gap:20px;padding:14px 24px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .brand{font-weight:700;font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.brand .logo{width:30px;height:30px;flex:none}
 .brand small{font-weight:400;color:var(--muted);font-size:12px}
 .drives{display:flex;gap:14px;margin-left:auto;flex-wrap:wrap}
 .drive{min-width:170px}
@@ -89,7 +91,7 @@ footer .sel b{font-size:16px}
 </head>
 <body>
 <header>
-  <div class="brand">🧹 Sweepkit <small id="ver"></small></div>
+  <div class="brand"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="lbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e40af"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="56" fill="url(#lbg)"/><g transform="rotate(32 128 128)"><rect x="117" y="18" width="22" height="118" rx="11" fill="#fff"/><rect x="96" y="126" width="64" height="22" rx="7" fill="#fbbf24"/><path d="M100 148 H156 L184 222 Q128 236 72 222 Z" fill="#fff"/><path d="M112 160 L104 222 M128 160 V226 M144 160 L152 222" stroke="#1e40af" stroke-opacity=".28" stroke-width="7" stroke-linecap="round"/></g><path d="M62 48 l7 17 17 7 -17 7 -7 17 -7 -17 -17 -7 17 -7z" fill="#fbbf24"/><path d="M196 170 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5z" fill="#fff" opacity=".9"/></svg>Sweepkit <small id="ver"></small></div>
   <div class="drives" id="drives"></div>
 </header>
 <nav id="tabs">
