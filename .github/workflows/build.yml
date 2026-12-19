@@ -48,6 +48,13 @@ jobs:
           GOARCH: arm64
           CGO_ENABLED: '0'
 
+      - name: Check icon and version info are embedded
+        run: |
+          foreach ($f in 'rsrc_windows_amd64.syso','rsrc_windows_arm64.syso') { if (-not (Test-Path $f)) { throw "$f missing" } }
+          $v = (Get-Item Sweepkit.exe).VersionInfo
+          "$($v.ProductName) $($v.ProductVersion) - $($v.FileDescription)"
+          if ($v.ProductName -ne 'Sweepkit') { throw 'Resources not embedded in Sweepkit.exe' }
+
       - name: Smoke test on Windows
         run: ./scripts/smoke-test.ps1
 
